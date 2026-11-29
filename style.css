@@ -1,0 +1,13 @@
+.katex-display {
+    margin: 1em 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0.25em;
+}
+.step-box {
+    background-color: #f8fafc;
+    border-left: 4px solid #3b82f6;
+    padding: 1rem;
+    border-radius: 0.25rem 0.5rem 0.5rem 0.25rem;
+    margin-bottom: 1rem;
+}
