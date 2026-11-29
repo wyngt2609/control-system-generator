@@ -191,6 +191,7 @@ export function buildGeneralRootLocusSVG({
     branches = [],
     asymptotes = null,
     imagCrossings = [],
+    breakawayPoints = [],
     bounds = { xMin: -10, xMax: 4, yHalf: 6 }
 }) {
     const width = 560;
@@ -279,6 +280,17 @@ export function buildGeneralRootLocusSVG({
         `;
     }).join('');
 
+    const breakawaySVG = breakawayPoints.map((bp, idx) => {
+        const bx = toX(bp.re);
+        const labelY = idx % 2 === 0 ? originY - 12 : originY + 28;
+        return `
+            <g>
+                <circle cx="${bx}" cy="${originY}" r="4.2" fill="#f59e0b" stroke="#ffffff" stroke-width="1.2"/>
+                ${bp.label ? `<text x="${bx}" y="${labelY}" text-anchor="middle" font-size="10" fill="#b45309" font-weight="600">${bp.label}</text>` : ''}
+            </g>
+        `;
+    }).join('');
+
     return `
         <div class="mt-3 bg-white border border-slate-200 rounded-lg p-3 overflow-x-auto">
             <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-xl mx-auto block" role="img" aria-label="Đồ thị Quỹ đạo nghiệm số">
@@ -301,12 +313,14 @@ export function buildGeneralRootLocusSVG({
                 ${crossSVG}
                 ${zerosSVG}
                 ${polesSVG}
+                ${breakawaySVG}
             </svg>
             <div class="flex flex-wrap justify-center gap-4 text-xs text-slate-600 mt-2">
                 <span><span class="inline-block w-3.5 h-0.5 bg-blue-600 align-middle mr-1"></span>Nhánh QĐNS</span>
                 ${asymptotes ? '<span><span class="inline-block w-3 border-t-2 border-dashed border-slate-400 align-middle mr-1"></span>Tiệm cận</span>' : ''}
                 <span class="text-red-700 font-semibold">× Cực hệ hở</span>
                 ${zeros.length ? '<span class="text-green-700 font-semibold">○ Zero hệ hở</span>' : ''}
+                ${breakawayPoints.length ? '<span class="text-amber-700 font-semibold">● Điểm tách nhập</span>' : ''}
                 ${imagCrossings.length ? '<span class="text-purple-700 font-semibold">● Giao trục ảo</span>' : ''}
             </div>
         </div>

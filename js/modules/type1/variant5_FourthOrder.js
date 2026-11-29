@@ -5,6 +5,25 @@ import {
     buildGeneralRootLocusSVG
 } from './rootLocusPlotter.js';
 
+// Giải nghiệm thực duy nhất của f'(s) = 4s^3 + 3*c3*s^2 + 2*c2*s + c1 = 0 trên khoảng (lo, hi) bằng chia đôi
+function bisectCubicRoot(c3, c2, c1, lo, hi) {
+    const f = (s) => 4 * s * s * s + 3 * c3 * s * s + 2 * c2 * s + c1;
+    let a = lo;
+    let b = hi;
+    let fa = f(a);
+    for (let i = 0; i < 55; i++) {
+        const mid = (a + b) / 2;
+        const fm = f(mid);
+        if (fa * fm <= 0) {
+            b = mid;
+        } else {
+            a = mid;
+            fa = fm;
+        }
+    }
+    return (a + b) / 2;
+}
+
 export const Variant5 = {
     key: '5',
     generate() {
@@ -22,6 +41,11 @@ export const Variant5 = {
         const omegaGhSq = c1 / c3;
         const omegaGh = round(Math.sqrt(omegaGhSq), 3);
         const K_gh = round((c1 * (c2 * c3 - c1)) / (c3 * c3), 3);
+
+        // 3 nghiệm thực của dK/ds = 0 -> 4s^3 + 3*c3*s^2 + 2*c2*s + c1 = 0
+        const sigmaTn1 = round(bisectCubicRoot(c3, c2, c1, -a, 0), 3);
+        const sigmaReject = round(bisectCubicRoot(c3, c2, c1, -b, -a), 3);
+        const sigmaTn2 = round(bisectCubicRoot(c3, c2, c1, -c, -b), 3);
 
         const blockDiagram = isUnity
             ? buildFeedbackBlockSVG('K', `s(s+${a})(s+${b})(s+${c})`)
@@ -44,6 +68,10 @@ export const Variant5 = {
             branches,
             asymptotes: { centroid, anglesDeg: [45, 135, -135, -45] },
             imagCrossings: [omegaGh, -omegaGh],
+            breakawayPoints: [
+                { re: sigmaTn1, label: `σₜₙ₁=${sigmaTn1}` },
+                { re: sigmaTn2, label: `σₜₙ₂=${sigmaTn2}` }
+            ],
             bounds: { xMin: -(c + 2.5), xMax: Math.max(2.5, c * 0.45), yHalf: Math.max(omegaGh * 2.0, 3.5) }
         });
 
@@ -53,7 +81,7 @@ export const Variant5 = {
                 Cho hệ thống ${feedbackLabel.toLowerCase()} như hình sau:
                 ${blockDiagram}
                 a. Xác định phương trình đặc tính và các nhánh trên trục thực. <br>
-                b. Tính góc tiệm cận và tâm tiệm cận của QĐNS. <br>
+                b. Tính góc tiệm cận, tâm tiệm cận và các điểm tách nhập trên trục thực. <br>
                 c. Tính giao điểm của QĐNS với trục ảo. <br>
                 d. Vẽ QĐNS của hệ thống, hệ trên ổn định với $K$ bằng bao nhiêu?
             `,
@@ -71,12 +99,17 @@ export const Variant5 = {
                     &nbsp;&nbsp;• $[-${c},\\; -${b}]$: $3$ cực (lẻ $\\to$ <b>thuộc QĐNS</b>); &nbsp; $(-\\infty,\\; -${c}]$: $4$ cực (chẵn $\\to$ loại).
                 </div>
                 <div class="step-box">
-                    <b>b. Tiệm cận của QĐNS:</b> <br>
+                    <b>b. Tiệm cận & điểm tách nhập của QĐNS:</b> <br>
                     - Số đường tiệm cận: $n - m = 4 - 0 = 4$. <br>
                     - Góc tiệm cận $\\alpha_l = \\frac{(2l + 1)180^\\circ}{4}$ với $l = 0, 1, 2, 3$:
                     $$ \\alpha_0 = 45^\\circ, \\quad \\alpha_1 = 135^\\circ, \\quad \\alpha_2 = 225^\\circ\\;(-135^\\circ), \\quad \\alpha_3 = 315^\\circ\\;(-45^\\circ) $$
                     - Tâm tiệm cận:
                     $$ \\sigma_A = \\frac{0 + (-${a}) + (-${b}) + (-${c})}{4} = -\\frac{${c3}}{4} = ${centroid} $$
+                    - <i>Điểm tách nhập trên trục thực:</i> Từ PTĐT rút $K(s) = -(s^4 + ${c3}s^3 + ${c2}s^2 + ${c1}s)$, giải $\\frac{dK}{ds} = 0$:
+                    $$ 4s^3 + ${3 * c3}s^2 + ${2 * c2}s + ${c1} = 0 $$
+                    Giải phương trình bậc 3 thu được $3$ nghiệm thực:
+                    $$ \\begin{cases} s_1 \\approx ${sigmaTn1} \\in (-${a},\\; 0) & (\\text{nhận } \\Rightarrow \\sigma_{tn1} \\approx ${sigmaTn1}) \\\\ s_2 \\approx ${sigmaReject} \\in (-${b},\\; -${a}) \\notin \\text{QĐNS} & (\\text{loại}) \\\\ s_3 \\approx ${sigmaTn2} \\in (-${c},\\; -${b}) & (\\text{nhận } \\Rightarrow \\sigma_{tn2} \\approx ${sigmaTn2}) \\end{cases} $$
+                    Vậy hệ có <b>2 điểm tách</b> tại $\\sigma_{tn1} \\approx ${sigmaTn1}$ và $\\sigma_{tn2} \\approx ${sigmaTn2}$.
                 </div>
                 <div class="step-box">
                     <b>c. Giao điểm với trục ảo:</b> <br>

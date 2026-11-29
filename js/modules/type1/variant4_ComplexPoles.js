@@ -20,6 +20,12 @@ export const Variant4 = {
         const omegaGh = round(Math.sqrt(qCoeff), 3);
         const K_gh = pCoeff * qCoeff;
 
+        // Kiểm tra điểm nhập/tách trên trục thực âm: dK/ds = 0 <=> 3s^2 + 4*alpha*s + qCoeff = 0
+        const discBreak = alpha * alpha - 3 * beta * beta;
+        const hasBreak = discBreak > 0;
+        const sigmaTach = hasBreak ? round((-pCoeff + Math.sqrt(discBreak)) / 3, 3) : null;
+        const sigmaNhap = hasBreak ? round((-pCoeff - Math.sqrt(discBreak)) / 3, 3) : null;
+
         const blockDiagram = isUnity
             ? buildFeedbackBlockSVG('K', `s(s² + ${pCoeff}s + ${qCoeff})`)
             : buildFeedbackBlockSVG('K', `s² + ${pCoeff}s + ${qCoeff}`, 's');
@@ -27,7 +33,7 @@ export const Variant4 = {
         const stepAIntro = isUnity
             ? `Hệ hồi tiếp âm đơn vị ($H(s) = 1$):`
             : `Với $G(s) = \\frac{K}{s^2 + ${pCoeff}s + ${qCoeff}}$ và $H(s) = \\frac{1}{s} \\Rightarrow G_{ho}(s) = G(s)H(s)$:`;
-        const branches = traceRootLocusBranches([1, pCoeff, qCoeff, 0], [1], K_gh * 10, 180);
+        const branches = traceRootLocusBranches([1, pCoeff, qCoeff, 0], [1], K_gh * 10, 280);
 
         const rootLocusChart = buildGeneralRootLocusSVG({
             poles: [
@@ -38,8 +44,24 @@ export const Variant4 = {
             branches,
             asymptotes: { centroid, anglesDeg: [60, 180, -60] },
             imagCrossings: [omegaGh, -omegaGh],
+            breakawayPoints: hasBreak
+                ? [
+                    { re: sigmaTach, label: `σₜ=${sigmaTach}` },
+                    { re: sigmaNhap, label: `σₙ=${sigmaNhap}` }
+                ]
+                : [],
             bounds: { xMin: -(alpha + 4.5), xMax: Math.max(3, alpha * 0.9), yHalf: Math.max(omegaGh * 1.45, beta + 2.5) }
         });
+
+        const breakNote = hasBreak
+            ? `
+                - <i>Điểm nhập – tách trên trục thực âm:</i> Giải $\\frac{dK}{ds} = 0 \\Leftrightarrow 3s^2 + ${2 * pCoeff}s + ${qCoeff} = 0$ có $\\Delta' = ${alpha}^2 - 3\\cdot${beta}^2 = ${discBreak} > 0$:
+                $$ s_{1,2} = \\frac{-${pCoeff} \\pm \\sqrt{${discBreak}}}{3} \\Rightarrow \\sigma_{\\text{nhập}} \\approx ${sigmaNhap}, \\quad \\sigma_{\\text{tách}} \\approx ${sigmaTach} $$
+                (Hai nhánh từ cặp cực phức sẽ nhập vào trục thực tại $\\sigma_{\\text{nhập}}$, sau đó tách ra khỏi trục thực tại $\\sigma_{\\text{tách}}$ để bám tiệm cận $\\pm 60^\\circ$.)
+            `
+            : `
+                - <i>Kiểm tra điểm tách nhập:</i> Giải $\\frac{dK}{ds} = 0 \\Leftrightarrow 3s^2 + ${2 * pCoeff}s + ${qCoeff} = 0$ có $\\Delta' = ${alpha}^2 - 3\\cdot${beta}^2 = ${discBreak} \\le 0$ nên <b>không có điểm nhập–tách</b> trên trục thực (hai nhánh phức uốn mượt trực tiếp sang tiệm cận $\\pm 60^\\circ$).
+            `;
 
         return {
             problem: `
@@ -76,7 +98,8 @@ export const Variant4 = {
                     $$ \\phi_2 = \\angle(p_2 - p_3) = 90^\\circ $$
                     Thay vào công thức góc xuất phát (không có zero):
                     $$ \\theta_{xp} = 180^\\circ - (\\phi_1 + \\phi_2) = 180^\\circ - (${phi1}^\\circ + 90^\\circ) \\approx ${thetaXp}^\\circ $$
-                    (Do tính đối xứng qua trục thực, góc xuất phát tại cực $p_3 = -${alpha} - j${beta}$ là $\\theta_{xp,3} \\approx ${round(-thetaXp, 2)}^\\circ$.)
+                    (Do tính đối xứng qua trục thực, góc xuất phát tại cực $p_3 = -${alpha} - j${beta}$ là $\\theta_{xp,3} \\approx ${round(-thetaXp, 2)}^\\circ$.) <br>
+                    ${breakNote}
                 </div>
                 <div class="step-box">
                     <b>c. Giao điểm với trục ảo:</b> <br>
