@@ -1,5 +1,6 @@
 import { randomInt, round } from '../../mathUtils.js';
 import {
+    solvePolyRoots,
     traceRootLocusBranches,
     buildFeedbackBlockSVG,
     buildGeneralRootLocusSVG
@@ -30,12 +31,25 @@ export const Variant3 = {
         const stepAIntro = isUnity
             ? `Hệ hồi tiếp âm đơn vị ($H(s) = 1$):`
             : `Với $G(s) = \\frac{K(s + ${a})}{s(s + ${b})}$ và $H(s) = \\frac{1}{s + ${c}} \\Rightarrow G_{ho}(s) = G(s)H(s)$:`;
-        const kMax = hasCrossing ? K_gh * 3.2 : Math.max(80, prodP * 10);
-        const branches = traceRootLocusBranches([1, sumP, prodP, 0], [1, a], kMax, 160);
+        const kMax = hasCrossing ? K_gh * 8 : Math.max(120, prodP * 14);
+        const branches = traceRootLocusBranches([1, sumP, prodP, 0], [1, a], kMax, 240);
+
+        // Tìm các điểm tách/nhập thực từ dK/ds = 0 <=> 2s^3 + (3a+b+c)s^2 + 2a(b+c)s + abc = 0
+        const cubicRoots = solvePolyRoots([1, (3 * a + sumP) / 2, a * sumP, (a * prodP) / 2]);
+        const validBreakPoints = cubicRoots
+            .filter((r) => Math.abs(r.im) < 1e-4 && Math.abs(r.re + a) > 1e-4)
+            .map((r) => r.re)
+            .filter((s) => -(s * (s + b) * (s + c)) / (s + a) > 1e-6)
+            .sort((x, y) => y - x)
+            .map((s, idx) => ({
+                re: round(s, 3),
+                label: `σₜₙ${idx + 1}=${round(s, 3)}`,
+                offsetY: idx % 2 === 0 ? 30 : -12
+            }));
 
         const maxLeft = Math.max(a, c) + 2.5;
         const maxRight = hasCrossing ? Math.max(3, centroid + 2.5) : 2;
-        const yHalf = hasCrossing ? Math.max(omegaGh * 1.5, 4) : Math.max(c * 1.1, 4.5);
+        const yHalf = hasCrossing ? Math.max(omegaGh * 1.5, 4) : Math.max(c * 1.25, 4.5);
 
         const rootLocusChart = buildGeneralRootLocusSVG({
             poles: [
@@ -47,6 +61,7 @@ export const Variant3 = {
             branches,
             asymptotes: { centroid, anglesDeg: [90, -90] },
             imagCrossings: hasCrossing ? [omegaGh, -omegaGh] : [],
+            breakawayPoints: validBreakPoints,
             bounds: { xMin: -maxLeft, xMax: maxRight, yHalf }
         });
 

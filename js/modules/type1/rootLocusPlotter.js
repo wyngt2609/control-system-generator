@@ -21,7 +21,7 @@ function evalPoly(coeffs, z) {
 }
 
 // coeffs: [1, c_{n-1}, ..., c_0] (đa thức monic bậc n)
-function solvePolyRoots(coeffs, prevRoots = null) {
+export function solvePolyRoots(coeffs, prevRoots = null) {
     const n = coeffs.length - 1;
     let roots;
     if (prevRoots && prevRoots.length === n) {
@@ -282,7 +282,8 @@ export function buildGeneralRootLocusSVG({
 
     const breakawaySVG = breakawayPoints.map((bp, idx) => {
         const bx = toX(bp.re);
-        const labelY = idx % 2 === 0 ? originY - 12 : originY + 28;
+        const offset = typeof bp.offsetY === 'number' ? bp.offsetY : (idx % 2 === 0 ? -12 : 28);
+        const labelY = originY + offset;
         return `
             <g>
                 <circle cx="${bx}" cy="${originY}" r="4.2" fill="#f59e0b" stroke="#ffffff" stroke-width="1.2"/>

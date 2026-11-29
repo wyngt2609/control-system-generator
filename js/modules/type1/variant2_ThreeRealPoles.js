@@ -30,7 +30,7 @@ export const Variant2 = {
         const stepAIntro = isUnity
             ? `Hệ hồi tiếp âm đơn vị ($H(s) = 1$):`
             : `Với $G(s) = \\frac{K}{s(s + ${b})}$ và $H(s) = \\frac{1}{s + ${c}} \\Rightarrow G_{ho}(s) = G(s)H(s) = \\frac{K}{s(s + ${b})(s + ${c})}$:`;
-        const branches = traceRootLocusBranches([1, sumP, prodP, 0], [1], K_gh * 10, 180);
+        const branches = traceRootLocusBranches([1, sumP, prodP, 0], [1], K_gh * 10, 220);
 
         const rootLocusChart = buildGeneralRootLocusSVG({
             poles: [
@@ -41,6 +41,9 @@ export const Variant2 = {
             branches,
             asymptotes: { centroid, anglesDeg: [60, 180, -60] },
             imagCrossings: [omegaGh, -omegaGh],
+            breakawayPoints: [
+                { re: sigmaTn, label: `σₜₙ=${sigmaTn}`, offsetY: 30 }
+            ],
             bounds: { xMin: -(c + 2.5), xMax: Math.max(2.5, c * 0.45), yHalf: Math.max(omegaGh * 1.45, 3) }
         });
 
