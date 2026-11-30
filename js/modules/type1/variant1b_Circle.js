@@ -17,9 +17,14 @@ export const Variant1b = {
         const isUnity = feedbackMode === 'unity';
         const sumP = b + c;
         const prodP = b * c;
-        const R = round(Math.sqrt((a - b) * (a - c)), 3);
-        const sigmaTach = round(-a + R, 3);
-        const sigmaNhap = round(-a - R, 3);
+        const rExact = Math.sqrt((a - b) * (a - c));
+        const R = round(rExact, 3);
+        const sigmaTachExact = -a + rExact;
+        const sigmaNhapExact = -a - rExact;
+        const sigmaTach = round(sigmaTachExact, 3);
+        const sigmaNhap = round(sigmaNhapExact, 3);
+        const evalK = (s) => -((s + b) * (s + c)) / (s + a);
+        const criticalKs = [evalK(sigmaTachExact), evalK(sigmaNhapExact)];
 
         const blockDiagram = isUnity
             ? buildFeedbackBlockSVG(`K(s + ${a})`, `(s + ${b})(s + ${c})`)
@@ -28,7 +33,7 @@ export const Variant1b = {
         const stepAIntro = isUnity
             ? `Hệ hồi tiếp âm đơn vị ($H(s) = 1$):`
             : `Với $G(s) = \\frac{K(s + ${a})}{s + ${b}}$ và $H(s) = \\frac{1}{s + ${c}} \\Rightarrow G_{ho}(s) = G(s)H(s)$:`;
-        const branches = traceRootLocusBranches([1, sumP, prodP], [1, a], 150, 240);
+        const branches = traceRootLocusBranches([1, sumP, prodP], [1, a], 150, 240, criticalKs);
 
         const rootLocusChart = buildGeneralRootLocusSVG({
             poles: [{ re: -b, im: 0, label: `-${b}` }, { re: -c, im: 0, label: `-${c}` }],

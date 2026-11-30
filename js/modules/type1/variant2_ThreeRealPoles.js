@@ -18,8 +18,10 @@ export const Variant2 = {
         const prodP = b * c;
         const centroid = round(-sumP / 3, 3);
         const deltaP = sumP * sumP - 3 * prodP;
-        const sigmaTn = round((-sumP + Math.sqrt(deltaP)) / 3, 3);
+        const sigmaTnExact = (-sumP + Math.sqrt(deltaP)) / 3;
+        const sigmaTn = round(sigmaTnExact, 3);
         const sigmaReject = round((-sumP - Math.sqrt(deltaP)) / 3, 3);
+        const kTn = -(sigmaTnExact * (sigmaTnExact + b) * (sigmaTnExact + c));
         const omegaGh = round(Math.sqrt(prodP), 3);
         const K_gh = sumP * prodP;
 
@@ -30,7 +32,7 @@ export const Variant2 = {
         const stepAIntro = isUnity
             ? `Hệ hồi tiếp âm đơn vị ($H(s) = 1$):`
             : `Với $G(s) = \\frac{K}{s(s + ${b})}$ và $H(s) = \\frac{1}{s + ${c}} \\Rightarrow G_{ho}(s) = G(s)H(s) = \\frac{K}{s(s + ${b})(s + ${c})}$:`;
-        const branches = traceRootLocusBranches([1, sumP, prodP, 0], [1], K_gh * 10, 220);
+        const branches = traceRootLocusBranches([1, sumP, prodP, 0], [1], K_gh * 10, 220, [kTn]);
 
         const rootLocusChart = buildGeneralRootLocusSVG({
             poles: [

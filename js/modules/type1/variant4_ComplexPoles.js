@@ -23,8 +23,17 @@ export const Variant4 = {
         // Kiểm tra điểm nhập/tách trên trục thực âm: dK/ds = 0 <=> 3s^2 + 4*alpha*s + qCoeff = 0
         const discBreak = alpha * alpha - 3 * beta * beta;
         const hasBreak = discBreak > 0;
-        const sigmaTach = hasBreak ? round((-pCoeff + Math.sqrt(discBreak)) / 3, 3) : null;
-        const sigmaNhap = hasBreak ? round((-pCoeff - Math.sqrt(discBreak)) / 3, 3) : null;
+        const sigmaTachExact = hasBreak ? (-pCoeff + Math.sqrt(discBreak)) / 3 : null;
+        const sigmaNhapExact = hasBreak ? (-pCoeff - Math.sqrt(discBreak)) / 3 : null;
+        const sigmaTach = hasBreak ? round(sigmaTachExact, 3) : null;
+        const sigmaNhap = hasBreak ? round(sigmaNhapExact, 3) : null;
+
+        const criticalKs = hasBreak
+            ? [
+                -(sigmaNhapExact ** 3 + pCoeff * sigmaNhapExact ** 2 + qCoeff * sigmaNhapExact),
+                -(sigmaTachExact ** 3 + pCoeff * sigmaTachExact ** 2 + qCoeff * sigmaTachExact)
+            ]
+            : [];
 
         const blockDiagram = isUnity
             ? buildFeedbackBlockSVG('K', `s(s² + ${pCoeff}s + ${qCoeff})`)
@@ -33,7 +42,7 @@ export const Variant4 = {
         const stepAIntro = isUnity
             ? `Hệ hồi tiếp âm đơn vị ($H(s) = 1$):`
             : `Với $G(s) = \\frac{K}{s^2 + ${pCoeff}s + ${qCoeff}}$ và $H(s) = \\frac{1}{s} \\Rightarrow G_{ho}(s) = G(s)H(s)$:`;
-        const branches = traceRootLocusBranches([1, pCoeff, qCoeff, 0], [1], K_gh * 10, 280);
+        const branches = traceRootLocusBranches([1, pCoeff, qCoeff, 0], [1], K_gh * 10, 280, criticalKs);
 
         const rootLocusChart = buildGeneralRootLocusSVG({
             poles: [

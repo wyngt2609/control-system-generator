@@ -43,9 +43,14 @@ export const Variant5 = {
         const K_gh = round((c1 * (c2 * c3 - c1)) / (c3 * c3), 3);
 
         // 3 nghiệm thực của dK/ds = 0 -> 4s^3 + 3*c3*s^2 + 2*c2*s + c1 = 0
-        const sigmaTn1 = round(bisectCubicRoot(c3, c2, c1, -a, 0), 3);
-        const sigmaReject = round(bisectCubicRoot(c3, c2, c1, -b, -a), 3);
-        const sigmaTn2 = round(bisectCubicRoot(c3, c2, c1, -c, -b), 3);
+        const sigmaTn1Exact = bisectCubicRoot(c3, c2, c1, -a, 0);
+        const sigmaRejectExact = bisectCubicRoot(c3, c2, c1, -b, -a);
+        const sigmaTn2Exact = bisectCubicRoot(c3, c2, c1, -c, -b);
+        const sigmaTn1 = round(sigmaTn1Exact, 3);
+        const sigmaReject = round(sigmaRejectExact, 3);
+        const sigmaTn2 = round(sigmaTn2Exact, 3);
+        const evalK = (s) => -(s * (s + a) * (s + b) * (s + c));
+        const criticalKs = [evalK(sigmaTn1Exact), evalK(sigmaTn2Exact)];
 
         const blockDiagram = isUnity
             ? buildFeedbackBlockSVG('K', `s(s+${a})(s+${b})(s+${c})`)
@@ -56,7 +61,7 @@ export const Variant5 = {
             : `Với $G(s) = \\frac{K}{s(s + ${a})(s + ${b})}$ và $H(s) = \\frac{1}{s + ${c}} \\Rightarrow G_{ho}(s) = G(s)H(s)$:`;
         const routhB1 = round((c2 * c3 - c1) / c3, 3);
         const kMax = Math.max(K_gh * 25, Math.pow(c + 3, 4));
-        const branches = traceRootLocusBranches([1, c3, c2, c1, 0], [1], kMax, 200);
+        const branches = traceRootLocusBranches([1, c3, c2, c1, 0], [1], kMax, 220, criticalKs);
 
         const rootLocusChart = buildGeneralRootLocusSVG({
             poles: [

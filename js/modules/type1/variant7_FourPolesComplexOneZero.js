@@ -64,16 +64,20 @@ export const Variant7 = {
             (2 * z * c2) / 3,
             (z * c1) / 3
         ]);
-        const breakPoints = qRoots
+        const breakRootsReal = qRoots
             .filter((r) => Math.abs(r.im) < 1e-4 && Math.abs(r.re + z) > 1e-4)
             .map((r) => r.re)
             .filter((s) => -(s * (s + a) * (s * s + pq * s + q)) / (s + z) > 1e-6)
-            .sort((x, y) => y - x)
-            .map((s, idx) => ({
-                re: round(s, 3),
-                label: `σₜₙ${idx + 1}=${round(s, 3)}`,
-                offsetY: idx % 2 === 0 ? 30 : -12
-            }));
+            .sort((x, y) => y - x);
+
+        const criticalKs = breakRootsReal.map(
+            (s) => -(s * (s + a) * (s * s + pq * s + q)) / (s + z)
+        );
+        const breakPoints = breakRootsReal.map((s, idx) => ({
+            re: round(s, 3),
+            label: `σₜₙ${idx + 1}=${round(s, 3)}`,
+            offsetY: idx % 2 === 0 ? 30 : -12
+        }));
 
         const blockDiagram = isUnity
             ? buildFeedbackBlockSVG(`K(s + ${z})`, `s(s+${a})(s²+${pq}s+${q})`)
@@ -84,7 +88,7 @@ export const Variant7 = {
             : `Với $G(s) = \\frac{K(s + ${z})}{s(s^2 + ${pq}s + ${q})}$ và $H(s) = \\frac{1}{s + ${a}} \\Rightarrow G_{ho}(s) = G(s)H(s)$:`;
 
         const kMax = Math.max(K_gh * 14, Math.pow(Math.max(a, alpha) + 3, 3));
-        const branches = traceRootLocusBranches([1, c3, c2, c1, 0], [1, z], kMax, 320);
+        const branches = traceRootLocusBranches([1, c3, c2, c1, 0], [1, z], kMax, 320, criticalKs);
 
         const maxLeft = Math.max(a, z, alpha + 2) + 2.5;
         const maxRight = Math.max(3, centroid + 3, 2.5);

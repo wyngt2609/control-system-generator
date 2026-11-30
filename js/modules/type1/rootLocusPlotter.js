@@ -79,14 +79,45 @@ function matchBranches(prevRoots, newRoots) {
     return ordered;
 }
 
-export function traceRootLocusBranches(denCoeffs, numCoeffs, kMax, sampleCount = 140) {
+export function traceRootLocusBranches(denCoeffs, numCoeffs, kMax, sampleCount = 140, criticalKs = []) {
     const n = denCoeffs.length - 1;
     const padNum = new Array(denCoeffs.length - numCoeffs.length).fill(0).concat(numCoeffs);
-    const kValues = [0];
+    const kSet = [0];
     for (let i = 1; i <= sampleCount; i++) {
         const t = i / sampleCount;
         // Lấy mẫu dày hơn ở vùng K nhỏ (gần cực và điểm tách nhập)
-        kValues.push(kMax * Math.pow(t, 2.6));
+        kSet.push(kMax * Math.pow(t, 2.6));
+    }
+
+    // Chèn thêm mẫu siêu dày xung quanh các giá trị K tại điểm nhập/tách để đường cong vuông góc mượt mà
+    const validCrit = criticalKs
+        .filter((kc) => Number.isFinite(kc) && kc > 0 && kc < kMax)
+        .sort((a, b) => a - b);
+
+    const offsets = [0.0005, 0.002, 0.006, 0.015, 0.035, 0.08, 0.16];
+    for (const kc of validCrit) {
+        const span = Math.max(kc * 0.08, 0.05);
+        kSet.push(kc);
+        for (const r of offsets) {
+            if (kc - r * span > 0) kSet.push(kc - r * span);
+            if (kc + r * span < kMax) kSet.push(kc + r * span);
+        }
+    }
+    // Nếu có 2 điểm tới hạn gần nhau (như nhập -> tách), chèn thêm 14 điểm ở giữa
+    for (let i = 1; i < validCrit.length; i++) {
+        const k1 = validCrit[i - 1];
+        const k2 = validCrit[i];
+        for (let m = 1; m <= 14; m++) {
+            kSet.push(k1 + ((k2 - k1) * m) / 15);
+        }
+    }
+
+    kSet.sort((a, b) => a - b);
+    const kValues = [];
+    for (const k of kSet) {
+        if (kValues.length === 0 || k - kValues[kValues.length - 1] > 1e-9) {
+            kValues.push(k);
+        }
     }
 
     const branches = Array.from({ length: n }, () => []);
