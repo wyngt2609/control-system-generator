@@ -4,16 +4,18 @@ import { buildDiscreteBlockSVG } from './discreteHelpers.js';
 export const Variant3b = {
     key: '3b',
     generate() {
+        const hasController = randomInt(0, 1) === 1;
         return {
             variant: '3b',
             T: [0.1, 0.2, 0.5][randomInt(0, 2)],
-            Gc_z: randomInt(2, 5),
-            A: randomInt(5, 20),
+            Gc_z: hasController ? randomInt(2, 5) : 1,
+            A: randomInt(3, 20),
             p: randomInt(1, 8),
             hasDelay: randomInt(0, 1) === 1 // 50% có thêm khâu trễ e^{-Ts}
         };
     },
     solve({ T, Gc_z, A, p, hasDelay }) {
+        const hasController = Gc_z !== 1;
         const c0Exact = A / p;
         const c0 = round(c0Exact, 4);
         const pT = round(p * T, 4);
@@ -24,7 +26,7 @@ export const Variant3b = {
         const b0 = round(b0Exact, 4);
         const n0 = round(Gc_z * b0, 4);
 
-        const blockDiagram = buildDiscreteBlockSVG('Gc(z)', 'G(s)');
+        const blockDiagram = buildDiscreteBlockSVG(hasController ? 'Gc(z)' : null, 'G(s)');
         const gExpr = hasDelay
             ? `\\frac{${A}\\,e^{-${T}s}}{s + ${p}}`
             : `\\frac{${A}}{s + ${p}}`;
@@ -39,26 +41,30 @@ export const Variant3b = {
                 $$ G(z) = \\frac{${b0}}{z - ${exp_pT}} $$
             `;
 
+        const openLoopPrefix = hasController
+            ? `G_{ho}(z) = G_C(z)\\cdot G(z) = ${Gc_z}\\cdot`
+            : `G_{ho}(z) = G(z) =`;
+
         const step3Body = hasDelay
             ? `
                 Hàm truyền hệ hở:
-                $$ G_{ho}(z) = G_C(z)\\cdot G(z) = ${Gc_z}\\cdot \\frac{${b0}}{z^2 - ${exp_pT}z} = \\frac{${n0}}{z^2 - ${exp_pT}z} $$
+                $$ ${openLoopPrefix} \\frac{${b0}}{z^2 - ${exp_pT}z}${hasController ? ` = \\frac{${n0}}{z^2 - ${exp_pT}z}` : ''} $$
                 Hàm truyền vòng kín:
                 $$ G_K(z) = \\frac{G_{ho}(z)}{1 + G_{ho}(z)} = \\frac{${n0}}{(z^2 - ${exp_pT}z) + ${n0}} = \\frac{${n0}}{z^2 - ${exp_pT}z + ${n0}} $$
             `
             : `
                 Hàm truyền hệ hở:
-                $$ G_{ho}(z) = G_C(z)\\cdot G(z) = ${Gc_z}\\cdot \\frac{${b0}}{z - ${exp_pT}} = \\frac{${n0}}{z - ${exp_pT}} $$
+                $$ ${openLoopPrefix} \\frac{${b0}}{z - ${exp_pT}}${hasController ? ` = \\frac{${n0}}{z - ${exp_pT}}` : ''} $$
                 Hàm truyền vòng kín:
                 $$ G_K(z) = \\frac{G_{ho}(z)}{1 + G_{ho}(z)} = \\frac{${n0}}{(z - ${exp_pT}) + ${n0}} = \\frac{${n0}}{z ${formatSign(round(n0 - exp_pT, 4))}} $$
             `;
 
         return {
             problem: `
-                <span class="inline-block text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mb-2">Dạng 3b • ZOH + quán tính bậc 1${hasDelay ? ' có khâu trễ e⁻ᵀˢ' : ''}</span><br>
+                <span class="inline-block text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mb-2">Dạng 3b • ZOH + quán tính bậc 1${hasDelay ? ' có khâu trễ e⁻ᵀˢ' : ''}${hasController ? '' : ' (không có Gc)'}</span><br>
                 Cho hệ thống điều khiển rời rạc như hình sau (chu kỳ trích mẫu $T = ${T}s$):
                 ${blockDiagram}
-                Cho $G_C(z) = ${Gc_z}$, $G(s) = ${gExpr}$. Tìm hàm truyền vòng kín $G_K(z)$.
+                Cho ${hasController ? `$G_C(z) = ${Gc_z}$, ` : ''}$G(s) = ${gExpr}$. Tìm hàm truyền vòng kín $G_K(z)$.
             `,
             solution: `
                 <div class="step-box">
