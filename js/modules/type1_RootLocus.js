@@ -5,6 +5,8 @@ import { Variant2 } from './type1/variant2_ThreeRealPoles.js';
 import { Variant3 } from './type1/variant3_ThreePolesOneZero.js';
 import { Variant4 } from './type1/variant4_ComplexPoles.js';
 import { Variant5 } from './type1/variant5_FourthOrder.js';
+import { Variant6 } from './type1/variant6_FourPolesOneZero.js';
+import { Variant7 } from './type1/variant7_FourPolesComplexOneZero.js';
 
 const VARIANT_MAP = {
     '1a': Variant1a,
@@ -12,7 +14,9 @@ const VARIANT_MAP = {
     '2': Variant2,
     '3': Variant3,
     '4': Variant4,
-    '5': Variant5
+    '5': Variant5,
+    '6': Variant6,
+    '7': Variant7
 };
 
 const VARIANT_KEYS = Object.keys(VARIANT_MAP);
