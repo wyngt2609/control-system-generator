@@ -5,6 +5,7 @@ import { Variant2c } from './type2/variant2c_PIFirstOrder.js';
 import { Variant2d } from './type2/variant2d_PIDSecondOrder.js';
 import { Variant2e } from './type2/variant2e_LeadCompensator.js';
 import { Variant2f } from './type2/variant2f_LagCompensator.js';
+import { Variant2g } from './type2/variant2g_PDZetaKv.js';
 
 const VARIANT_MAP = {
     '2a': Variant2a,
@@ -12,7 +13,8 @@ const VARIANT_MAP = {
     '2c': Variant2c,
     '2d': Variant2d,
     '2e': Variant2e,
-    '2f': Variant2f
+    '2f': Variant2f,
+    '2g': Variant2g
 };
 
 const VARIANT_KEYS = Object.keys(VARIANT_MAP);

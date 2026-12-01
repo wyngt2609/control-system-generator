@@ -99,15 +99,11 @@ export const Variant4 = {
                     - Số tiệm cận: $n - m = 3 \\Rightarrow \\alpha_l = \\frac{(2l+1)180^\\circ}{3} \\Rightarrow 60^\\circ,\\; 180^\\circ,\\; -60^\\circ$. <br>
                     - Tâm tiệm cận (phần ảo của cặp cực phức triệt tiêu nhau khi cộng):
                     $$ \\sigma_A = \\frac{0 + (-${alpha} + j${beta}) + (-${alpha} - j${beta})}{3} = -\\frac{${pCoeff}}{3} \\approx ${centroid} $$
-                    - <i>Tính góc xuất phát $\\theta_{xp}$ tại cực phức $p_2 = -${alpha} + j${beta}$:</i> <br>
-                    Công thức điều kiện pha: $\\theta_{xp} = 180^\\circ + \\sum \\angle(p_2 - z_j) - \\sum_{k \\ne 2} \\angle(p_2 - p_k)$. <br>
-                    &nbsp;&nbsp;• Vectơ từ $p_1 = 0$ đến $p_2 = -${alpha} + j${beta}$ nằm ở góc phần tư II:
-                    $$ \\phi_1 = \\angle(p_2 - p_1) = 180^\\circ - \\arctan\\left(\\frac{${beta}}{${alpha}}\\right) \\approx ${phi1}^\\circ $$
-                    &nbsp;&nbsp;• Vectơ từ $p_3 = -${alpha} - j${beta}$ đến $p_2 = -${alpha} + j${beta}$ hướng thẳng đứng lên trên ($+j${2 * beta}$):
-                    $$ \\phi_2 = \\angle(p_2 - p_3) = 90^\\circ $$
-                    Thay vào công thức góc xuất phát (không có zero):
-                    $$ \\theta_{xp} = 180^\\circ - (\\phi_1 + \\phi_2) = 180^\\circ - (${phi1}^\\circ + 90^\\circ) \\approx ${thetaXp}^\\circ $$
-                    (Do tính đối xứng qua trục thực, góc xuất phát tại cực $p_3 = -${alpha} - j${beta}$ là $\\theta_{xp,3} \\approx ${round(-thetaXp, 2)}^\\circ$.) <br>
+                    - <i>Góc xuất phát của QĐNS tại cực phức $p_2 = -${alpha} + j${beta}$:</i>
+                    $$ \\theta_2 = 180^\\circ - \\big[\\arg(p_2 - p_1) + \\arg(p_2 - p_3)\\big] $$
+                    $$ = 180^\\circ - \\big\\{\\arg\\big[(-${alpha} + j${beta}) - 0\\big] + \\arg\\big[(-${alpha} + j${beta}) - (-${alpha} - j${beta})\\big]\\big\\} $$
+                    $$ = 180^\\circ - (${phi1}^\\circ + 90^\\circ) \\approx ${thetaXp}^\\circ $$
+                    (Do tính đối xứng qua trục thực, góc xuất phát tại cực $p_3 = -${alpha} - j${beta}$ là $\\theta_3 \\approx ${round(-thetaXp, 2)}^\\circ$.) <br>
                     ${breakNote}
                 </div>
                 <div class="step-box">

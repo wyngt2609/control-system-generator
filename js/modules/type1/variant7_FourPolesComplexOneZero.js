@@ -11,12 +11,6 @@ function normalizeAngleDeg(deg) {
     return a === -180 ? 180 : a;
 }
 
-function formatVectorAngleLatex(dx, dy) {
-    if (dx > 0) return `\\arctan\\left(\\frac{${dy}}{${dx}}\\right)`;
-    if (dx === 0) return `90^\\circ`;
-    return `180^\\circ - \\arctan\\left(\\frac{${dy}}{${Math.abs(dx)}}\\right)`;
-}
-
 export const Variant7 = {
     key: '7',
     generate() {
@@ -143,15 +137,11 @@ export const Variant7 = {
                     - Số đường tiệm cận: $n - m = 4 - 1 = 3 \\Rightarrow \\alpha_l = 60^\\circ,\\; 180^\\circ,\\; -60^\\circ$. <br>
                     - Tâm tiệm cận:
                     $$ \\sigma_A = \\frac{(0 - ${a} - ${alpha} - ${alpha}) - (-${z})}{3} = \\frac{${z - c3}}{3} \\approx ${centroid} $$
-                    - <i>Tính góc xuất phát $\\theta_{xp}$ tại $p_3 = -${alpha} + j${beta}$:</i> <br>
-                    Áp dụng điều kiện pha $\\theta_{xp} = 180^\\circ + \\angle(p_3 - z_1) - \\big[\\angle(p_3 - p_1) + \\angle(p_3 - p_2) + \\angle(p_3 - p_4)\\big]$: <br>
-                    &nbsp;&nbsp;• Góc từ zero $z_1 = -${z}$: $\\psi_z = ${formatVectorAngleLatex(z - alpha, beta)} \\approx ${psiZ}^\\circ$ <br>
-                    &nbsp;&nbsp;• Góc từ cực $p_1 = 0$: $\\phi_1 = ${formatVectorAngleLatex(-alpha, beta)} \\approx ${phi1}^\\circ$ <br>
-                    &nbsp;&nbsp;• Góc từ cực $p_2 = -${a}$: $\\phi_2 = ${formatVectorAngleLatex(a - alpha, beta)} \\approx ${phi2}^\\circ$ <br>
-                    &nbsp;&nbsp;• Góc từ cực $p_4 = -${alpha} - j${beta}$: $\\phi_4 = 90^\\circ$ <br>
-                    Suy ra:
-                    $$ \\theta_{xp} = 180^\\circ + ${psiZ}^\\circ - (${phi1}^\\circ + ${phi2}^\\circ + 90^\\circ) \\approx ${thetaXp}^\\circ $$
-                    (Đối xứng tại $p_4 = -${alpha} - j${beta}$: $\\theta_{xp,4} \\approx ${round(-thetaXp, 2)}^\\circ$.)
+                    - <i>Góc xuất phát của QĐNS tại cực phức $p_3 = -${alpha} + j${beta}$:</i>
+                    $$ \\theta_3 = 180^\\circ + \\arg(p_3 - z_1) - \\big[\\arg(p_3 - p_1) + \\arg(p_3 - p_2) + \\arg(p_3 - p_4)\\big] $$
+                    $$ = 180^\\circ + \\arg\\big[(-${alpha} + j${beta}) - (-${z})\\big] - \\big\\{\\arg\\big[(-${alpha} + j${beta}) - 0\\big] + \\arg\\big[(-${alpha} + j${beta}) - (-${a})\\big] + \\arg\\big[(-${alpha} + j${beta}) - (-${alpha} - j${beta})\\big]\\big\\} $$
+                    $$ = 180^\\circ + ${psiZ}^\\circ - (${phi1}^\\circ + ${phi2}^\\circ + 90^\\circ) \\approx ${thetaXp}^\\circ $$
+                    (Do tính đối xứng qua trục thực, góc xuất phát tại cực $p_4 = -${alpha} - j${beta}$ là $\\theta_4 \\approx ${round(-thetaXp, 2)}^\\circ$.)
                 </div>
                 <div class="step-box">
                     <b>c. Giao điểm với trục ảo:</b> <br>
